@@ -59,6 +59,7 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
   - `presentkim/selection-visualize-utils`
   - `presentkim/play-sound-utils`
   - `presentkim/libmultilingual`
+  - `presentkim/libasynform` (with `sof3/await-generator`)
 
 ##
 
