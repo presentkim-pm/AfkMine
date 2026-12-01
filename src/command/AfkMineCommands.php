@@ -177,7 +177,7 @@ final class AfkMineCommands{
     }
 
     private static function playFeedback(Main $plugin, CommandSender $sender, bool $success) : void{
-        if(!$sender instanceof Player || $plugin->getConfig()->get("feedback-sound", true) !== true){
+        if(!$sender instanceof Player || !$plugin->getPluginConfig()->feedbackSound){
             return;
         }
         ($success ? FeedbackSounds::confirm() : FeedbackSounds::error())->send($sender);

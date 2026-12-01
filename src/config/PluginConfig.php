@@ -45,6 +45,7 @@ final readonly class PluginConfig{
     public float $cameraOffsetMax;
     public float $cameraHoldSeconds;
     public float $maxAfkSeconds;
+    public bool $feedbackSound;
 
     private function __construct(
         int $rewardIntervalTicks,
@@ -53,7 +54,8 @@ final readonly class PluginConfig{
         float $movementMinDistanceSquared,
         float $cameraOffsetMax,
         float $cameraHoldSeconds,
-        float $maxAfkSeconds
+        float $maxAfkSeconds,
+        bool $feedbackSound
     ){
         $this->rewardIntervalTicks = $rewardIntervalTicks;
         $this->rewardMaxItemsPerTick = $rewardMaxItemsPerTick;
@@ -62,6 +64,7 @@ final readonly class PluginConfig{
         $this->cameraOffsetMax = max(0.0, min(1.0, $cameraOffsetMax));
         $this->cameraHoldSeconds = max(0.0, $cameraHoldSeconds);
         $this->maxAfkSeconds = max(0.0, $maxAfkSeconds);
+        $this->feedbackSound = $feedbackSound;
     }
 
     /**
@@ -79,6 +82,7 @@ final readonly class PluginConfig{
         $cameraOffset = $reader->float("camera-offset-max", 0.6, 0.0, 1.0);
         $cameraHold = $reader->float("camera-hold-seconds", 5.0, 0.0);
         $maxAfk = $reader->float("max-afk-seconds", 0.0, 0.0);
+        $feedbackSound = $reader->bool("feedback-sound", true);
 
         if($logger !== null){
             $reader->logWarnings($logger);
@@ -91,7 +95,8 @@ final readonly class PluginConfig{
             $movementMinDist ** 2,
             $cameraOffset,
             $cameraHold,
-            $maxAfk
+            $maxAfk,
+            $feedbackSound
         );
     }
 }
