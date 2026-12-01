@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace kim\present\afkmine\data;
 
 use kim\present\afkmine\Main;
+use kim\present\afkmine\utils\JsonFile;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\Server;
 
@@ -38,6 +39,9 @@ class MineManager{
 
     /** @var Mine[] */
     private array $mines = [];
+
+    /** Whether mines.json exists but could not be read, so it must not be overwritten */
+    private bool $loadFailed = false;
 
     public function __construct(Main $plugin){
         self::$instance = $this;
@@ -122,17 +126,19 @@ class MineManager{
         return true;
     }
 
+    private function getDataPath() : string{
+        return $this->plugin->getDataFolder() . "mines.json";
+    }
+
     private function loadMines() : void{
-        if(!file_exists($this->plugin->getDataFolder() . "mines.json")){
-            return;
-        }
-        $path = $this->plugin->getDataFolder() . "mines.json";
-        $content = file_get_contents($path);
-        if($content === false){
-            return;
-        }
-        $data = json_decode($content, true);
-        if(!is_array($data)){
+        $path = $this->getDataPath();
+        $data = JsonFile::read($path);
+        if($data === null){
+            if(file_exists($path) || file_exists($path . ".bak")){
+                //Keep the broken file as it is: saving now would replace every mine with an empty list
+                $this->loadFailed = true;
+                $this->plugin->getLogger()->error("Failed to read $path, mines will not be saved until the file is fixed");
+            }
             return;
         }
 
@@ -150,11 +156,21 @@ class MineManager{
     }
 
     private function saveToDisk() : void{
+        $path = $this->getDataPath();
+        if($this->loadFailed){
+            $this->plugin->getLogger()->error("Skipped saving $path because it could not be read");
+            return;
+        }
+
         $data = [];
         foreach($this->mines as $mine){
             $data[] = $mine->data->jsonSerialize();
         }
-        file_put_contents($this->plugin->getDataFolder() . "mines.json", json_encode($data, JSON_PRETTY_PRINT));
+        try{
+            JsonFile::write($path, $data);
+        }catch(\JsonException | \RuntimeException $e){
+            $this->plugin->getLogger()->error("Failed to save $path: " . $e->getMessage());
+        }
     }
 
     private function loadChunksForMine(MineData $data) : void{

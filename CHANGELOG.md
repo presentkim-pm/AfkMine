@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+### 🐛 Fixes
+- `mines.json` was overwritten in place, so a crash or power loss during a save could leave it empty or cut off and
+  every mine was lost. It is now written to `mines.json.tmp` and then renamed over the file, and the previous contents
+  are kept in `mines.json.bak`.
+- A broken `mines.json` is read from `mines.json.bak` instead. If neither can be read, the plugin logs an error and
+  stops saving, instead of replacing all mines with an empty list on the next save.
+
 ## 1.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the
