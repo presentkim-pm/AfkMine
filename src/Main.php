@@ -27,17 +27,17 @@ declare(strict_types=1);
 
 namespace kim\present\afkmine;
 
+use kim\present\afkmine\command\AfkMineCommands;
 use kim\present\afkmine\config\PluginConfig;
 use kim\present\afkmine\data\MineManager;
 use kim\present\afkmine\session\AFKSession;
 use kim\present\afkmine\session\CreatorSession;
+use kim\present\lib\command\completion\CompletionRegistry;
+use kim\present\lib\command\config\CommandConfigTrait;
 use kim\present\libmultilingual\traits\MultilingualConfigTrait;
 use kim\present\libmultilingual\traits\MultilingualPluginModifiableTrait;
 use kim\present\utils\selectionvisualize\BlockPreview;
 use kim\present\utils\session\SessionManager;
-use pocketmine\command\Command;
-use pocketmine\command\CommandSender;
-use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\SingletonTrait;
@@ -46,6 +46,7 @@ class Main extends PluginBase{
     use SingletonTrait;
     use MultilingualPluginModifiableTrait;
     use MultilingualConfigTrait;
+    use CommandConfigTrait;
 
     private PluginConfig $pluginConfig;
     private BlockPreview $blockPreview;
@@ -73,6 +74,9 @@ class Main extends PluginBase{
         $this->creatorSessionManager = new SessionManager($this, CreatorSession::class);
         new MineManager($this);
 
+        CompletionRegistry::getInstance()->activate($this);
+        AfkMineCommands::register($this);
+
         $this->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() : void{
             MineManager::getInstance()->tick();
             foreach($this->afkSessionManager->getAllSessions() as $session){
@@ -81,72 +85,18 @@ class Main extends PluginBase{
         }), 1);
     }
 
-    public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
-        if(!$sender instanceof Player){
-            $sender->sendMessage($this->translate("afkmine.cmd.onlyPlayer", [], $sender));
-            return true;
-        }
+    /**
+     * @return SessionManager<Main,AFKSession>
+     */
+    public function getAfkSessionManager() : SessionManager{
+        return $this->afkSessionManager;
+    }
 
-        if($command->getName() === "afkmineadmin"){
-            if(!isset($args[0])){
-                $sender->sendMessage($this->translate("afkmine.cmd.admin.usage.main", [], $sender));
-                return true;
-            }
-
-            $sub = strtolower($args[0]);
-            switch($sub){
-                case "create":
-                    if($this->creatorSessionManager->getSession($sender) !== null){
-                        $sender->sendMessage($this->translate("afkmine.cmd.admin.create.already", [], $sender));
-                        return true;
-                    }
-                    $this->creatorSessionManager->createSession($sender);
-                    return true;
-
-                case "list":
-                    $mines = MineManager::getInstance()->getMines();
-                    if($mines === []){
-                        $sender->sendMessage($this->translate("afkmine.cmd.admin.list.empty", [], $sender));
-                        return true;
-                    }
-                    $sender->sendMessage($this->translate(
-                        "afkmine.cmd.admin.list.header",
-                        ["0" => implode(", ", array_keys($mines))],
-                        $sender
-                    ));
-                    return true;
-
-                case "delete":
-                    if(!isset($args[1])){
-                        $sender->sendMessage($this->translate("afkmine.cmd.admin.delete.usage", [], $sender));
-                        return true;
-                    }
-                    $name = $args[1];
-                    if(!MineManager::getInstance()->deleteMine($name)){
-                        $sender->sendMessage($this->translate("afkmine.cmd.admin.delete.notFound", ["0" => $name],
-                            $sender));
-                        return true;
-                    }
-                    $sender->sendMessage($this->translate("afkmine.cmd.admin.delete.success", ["0" => $name], $sender));
-                    return true;
-
-                default:
-                    $sender->sendMessage($this->translate("afkmine.cmd.admin.usage.main", [], $sender));
-                    return true;
-            }
-        }
-
-        if($command->getName() === "afkmine"){
-            $session = $this->afkSessionManager->getSession($sender);
-            if($session !== null){
-                $this->afkSessionManager->removeSession($session);
-                return true;
-            }
-            $this->afkSessionManager->createSession($sender);
-            return true;
-        }
-
-        return false;
+    /**
+     * @return SessionManager<Main,CreatorSession>
+     */
+    public function getCreatorSessionManager() : SessionManager{
+        return $this->creatorSessionManager;
     }
 
     public function getPluginConfig() : PluginConfig{

@@ -40,3 +40,10 @@ camera-hold-seconds: 5.0
 # - If 0 or less, there is no time limit.
 max-afk-seconds: 0
 
+#############################
+# Feedback
+#############################
+
+# Play confirmation / error sounds for the commands
+# [bool: true|false]
+feedback-sound: true

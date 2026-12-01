@@ -8,18 +8,12 @@ author: PresentKim
 description: Immersive AFK mining that a cinematic viewing experience
 depend: [ CameraAPI ]
 
-commands:
-  afkmineadmin:
-    description: "Manage AFK mine"
-    permission: afkmine.command.admin
-    aliases: [ama]
-  afkmine:
-    description: "Using AFK mine"
-    permission: afkmine.command.user
-
 permissions:
   afkmine.command.admin:
     default: op
+    children:
+      afkmine.command.admin.create: true
+      afkmine.command.admin.list: true
+      afkmine.command.admin.delete: true
   afkmine.command.user:
     default: true
-...

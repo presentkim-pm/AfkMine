@@ -1,0 +1,22 @@
+# Command configuration of AfkMine
+# Names, aliases and default permissions can be changed here
+# New settings/defaults won't appear automatically on this file when upgrading
+
+afkmineadmin:
+  name: "afkmineadmin"
+  permission: "op"
+  aliases: ["ama"]
+  children:
+    create:
+      name: "create"
+      permission: "op"
+    list:
+      name: "list"
+      permission: "op"
+    delete:
+      name: "delete"
+      permission: "op"
+
+afkmine:
+  name: "afkmine"
+  permission: "true"

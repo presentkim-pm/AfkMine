@@ -27,7 +27,9 @@ declare(strict_types=1);
 
 namespace kim\present\afkmine\data;
 
+use kim\present\afkmine\command\AfkMineCommands;
 use kim\present\afkmine\Main;
+use kim\present\lib\command\enum\EnumFactory;
 use pocketmine\block\RuntimeBlockStateRegistry;
 use pocketmine\Server;
 
@@ -43,6 +45,7 @@ class MineManager{
         self::$instance = $this;
         $this->plugin = $plugin;
         $this->loadMines();
+        $this->syncMineEnum();
     }
 
     public static function getInstance() : self{
@@ -65,6 +68,7 @@ class MineManager{
         $this->saveToDisk();
         $this->loadChunksForMine($data);
         $mine->fillAllOres();
+        $this->syncMineEnum();
     }
 
     /**
@@ -118,8 +122,18 @@ class MineManager{
 
         unset($this->mines[$name]);
         $this->saveToDisk();
+        $this->syncMineEnum();
 
         return true;
+    }
+
+    /** Updates the dynamic enum of the mine names, which the clients use to autocomplete the commands. */
+    private function syncMineEnum() : void{
+        $names = [];
+        foreach($this->mines as $name => $mine){
+            $names[$name] = $name;
+        }
+        EnumFactory::getInstance()->set(AfkMineCommands::ENUM_MINE, $names, true);
     }
 
     private function loadMines() : void{
