@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### ♻️ Changes
+- Config values are read with [presentkim/config-reader](https://github.com/presentkim-pm/config-reader): invalid values now log a warning with the full key and fall back to the default (including `feedback-sound`)
+
 ## 1.1.0 (2026-12-01)
 
 ### ✨ Features
