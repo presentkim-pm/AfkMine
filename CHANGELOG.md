@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 (2026-12-01)
+
+### ✨ Features
+- `/afkmineadmin` (`ama`) and `/afkmine` are built with [libcommand](https://github.com/presentkim-pm/libcommand) `3.1`:
+  `create`, `list` and `delete <name>` are subcommands, and the clients autocomplete them. The mine names are a dynamic
+  enum (`afkmine.mine`) that is updated when a mine is created, deleted or loaded.
+- Command descriptions, usage and error messages are translated per player with libmultilingual
+  (`commands.<label>.description`, `commands.generic.*`).
+- `command.yml` in the data folder to change the names, aliases and default permissions of the commands.
+- `/afkmineadmin delete` asks the player for confirmation with a form (the console deletes directly).
+- Confirm / error feedback sounds for the commands (`FeedbackSounds`), switched by the new `feedback-sound` config key.
+
+### 🔄 Changes
+- `/afkmineadmin list` and `delete` can be run from the console.
+- Names and permissions are unchanged (`afkmine.command.admin`, `afkmine.command.user`); the permissions of the
+  subcommands (`afkmine.command.admin.create|list|delete`) are children of the admin permission.
+- Requires `presentkim/libcommand` `^3.1`, `libmultilingual` `^2.1` and `play-sound-utils` `^4.1`.
+- Removed the hand-written command parsing and the unused `afkmine.cmd.onlyPlayer`, `afkmine.cmd.admin.usage.main` and
+  `afkmine.cmd.admin.delete.usage` messages.
+
+### 🐛 Fixes
+- Korean messages use the `{%0:을/를}` particle syntax instead of the fixed `을(를)`.
+
 ## 1.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the
