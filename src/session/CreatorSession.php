@@ -29,11 +29,11 @@ use kim\present\afkmine\data\MineData;
 use kim\present\afkmine\data\MineManager;
 use kim\present\afkmine\data\OrePresetRegistry;
 use kim\present\afkmine\data\OreSpotEntry;
-use kim\present\afkmine\form\CustomForm;
 use kim\present\afkmine\Main;
 use kim\present\cameraapi\Camera;
 use kim\present\cameraapi\marker\CameraMarker;
 use kim\present\cameraapi\session\CameraSession;
+use kim\present\libasynform\CustomForm;
 use kim\present\utils\playsound\VanillaPlaySounds as Sounds;
 use kim\present\utils\selectionvisualize\PreviewEntry;
 use kim\present\utils\session\listener\attribute\SessionEventHandler;
@@ -46,11 +46,13 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
+use pocketmine\form\FormValidationException;
 use pocketmine\item\Item;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 use pocketmine\world\Position;
 use pocketmine\world\World;
+use SOFe\AwaitGenerator\Await;
 
 /**
  * Session that manages the interactive mine creation workflow for a single player.
@@ -519,25 +521,31 @@ final class CreatorSession extends Session{
             return;
         }
 
-        $form = new CustomForm($this->plugin->translate("afkmine.create.form.title", [], $this->player), [
-            [
-                "type" => "input",
-                "text" => $this->plugin->translate("afkmine.create.form.name", [], $this->player),
-                "placeholder" => $this->plugin->translate("afkmine.create.form.name.placeholder", [], $this->player)
-            ],
-            [
-                "type" => "slider",
-                "text" => $this->plugin->translate("afkmine.create.form.regenInterval", [], $this->player),
-                "min" => 1,
-                "max" => 60,
-                "default" => 20
-            ]
-        ], function(Player $p, mixed $data) : void{
+        Await::f2c(function() : \Generator{
+            $p = $this->player;
+            try{
+                $data = yield from CustomForm::create($this->plugin->translate("afkmine.create.form.title", [], $p))
+                    ->addInput(
+                        $this->plugin->translate("afkmine.create.form.name", [], $p),
+                        $this->plugin->translate("afkmine.create.form.name.placeholder", [], $p),
+                        label: "name"
+                    )
+                    ->addSlider(
+                        $this->plugin->translate("afkmine.create.form.regenInterval", [], $p),
+                        min: 1,
+                        max: 60,
+                        default: 20,
+                        label: "regen-interval"
+                    )
+                    ->send($p);
+            }catch(FormValidationException){
+                return;
+            }
             if(!is_array($data)){
                 return;
             }
-            $name = $data[0];
-            if($name === ''){
+            $name = $data["name"];
+            if(!is_string($name) || $name === ''){
                 $p->sendMessage(
                     $this->plugin->translate("afkmine.create.form.nameRequired", [], $p)
                 );
@@ -546,7 +554,7 @@ final class CreatorSession extends Session{
 
             $this->tempData->name = $name;
             $this->tempData->cameraPoints = array_values($this->tempData->cameraPoints);
-            $this->tempData->regenInterval = (int) ($data[1] ?? 20);
+            $this->tempData->regenInterval = (int) $data["regen-interval"];
 
             MineManager::getInstance()->saveMine($this->tempData);
             Sounds::CARTOGRAPHY_TABLE_TAKE_RESULT()->send($p);
@@ -556,8 +564,6 @@ final class CreatorSession extends Session{
 
             $this->terminate(SessionTerminateReasons::COMPLETED);
         });
-
-        $this->player->sendForm($form);
     }
 
     /**

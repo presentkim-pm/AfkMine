@@ -29,17 +29,19 @@ namespace kim\present\afkmine\session;
 
 use kim\present\afkmine\data\Mine;
 use kim\present\afkmine\data\MineManager;
-use kim\present\afkmine\form\ModalForm;
 use kim\present\afkmine\Main;
 use kim\present\cameraapi\Camera;
 use kim\present\cameraapi\session\CameraSession;
+use kim\present\libasynform\ModalForm;
 use kim\present\utils\session\listener\attribute\SessionEventHandler;
 use kim\present\utils\session\Session;
 use kim\present\utils\session\SessionManager;
 use kim\present\utils\session\SessionTerminateReasons;
 use pocketmine\event\player\PlayerMoveEvent;
+use pocketmine\form\FormValidationException;
 use pocketmine\player\Player;
 use pocketmine\world\Position;
+use SOFe\AwaitGenerator\Await;
 
 final class AFKSession extends Session{
 
@@ -223,19 +225,23 @@ final class AFKSession extends Session{
         }
 
         $this->confirmingExit = true;
-        $form = new ModalForm(
-            $this->plugin->translate("afkmine.afk.exit.title", [], $player),
-            $this->plugin->translate("afkmine.afk.exit.content", [], $player),
-            $this->plugin->translate("afkmine.afk.exit.yes", [], $player),
-            $this->plugin->translate("afkmine.afk.exit.no", [], $player),
-            function(Player $player, $data) : void{
-                $this->confirmingExit = false;
-                if($data === true){
-                    $this->terminate("manual_exit");
-                }
+        Await::f2c(function() use ($player) : \Generator{
+            try{
+                $exit = yield from ModalForm::create(
+                    $this->plugin->translate("afkmine.afk.exit.title", [], $player),
+                    $this->plugin->translate("afkmine.afk.exit.content", [], $player),
+                    $this->plugin->translate("afkmine.afk.exit.yes", [], $player),
+                    $this->plugin->translate("afkmine.afk.exit.no", [], $player)
+                )->send($player);
+            }catch(FormValidationException){
+                $exit = null;
             }
-        );
-        $player->sendForm($form);
+
+            $this->confirmingExit = false;
+            if($exit === true){
+                $this->terminate("manual_exit");
+            }
+        });
     }
 
     protected function onTerminate(string $reason) : void{

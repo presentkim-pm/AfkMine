@@ -5,10 +5,12 @@
   "license": "LGPL-3.0-or-later",
   "require": {
     "php": "^8.4",
+    "presentkim/libasynform": "^2.0",
     "presentkim/libmultilingual": "^2.0",
     "presentkim/play-sound-utils": "^4.0",
     "presentkim/selection-visualize-utils": "^2.0",
-    "presentkim/session-utils": "^2.0"
+    "presentkim/session-utils": "^2.0",
+    "sof3/await-generator": "^3.6.1"
   },
   "require-dev": {
     "axolotl-pm/pocketmine-mp": "^5.51",
