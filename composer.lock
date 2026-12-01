@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2c380e96ac21c77e1acafa8ca6900920",
+    "content-hash": "a60e22d3c55a67a948ea2ae5802aed71",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -921,6 +921,44 @@
             "time": "2023-05-22T23:43:01+00:00"
         },
         {
+            "name": "presentkim/kor-string-formatter",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/kor-string-formatter.git",
+                "reference": "7805a69d0f155bee404a006c62448ea913314aab"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/kor-string-formatter/zipball/7805a69d0f155bee404a006c62448ea913314aab",
+                "reference": "7805a69d0f155bee404a006c62448ea913314aab",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\formatter\\": "src/kim/present/formatter/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Utils for formatting numbers, dates, durations and particles (josa) in Korean",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/kor-string-formatter/issues",
+                "source": "https://github.com/presentkim-pm/kor-string-formatter/tree/2.1.0"
+            },
+            "time": "2026-12-01T14:48:47+00:00"
+        },
+        {
             "name": "presentkim/libasynform",
             "version": "2.0.1",
             "source": {
@@ -961,23 +999,63 @@
             "time": "2026-12-01T15:14:19+00:00"
         },
         {
-            "name": "presentkim/libmultilingual",
-            "version": "2.0.0",
+            "name": "presentkim/libcommand",
+            "version": "3.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/presentkim-pm/libmultilingual.git",
-                "reference": "831839bf6d7231ef653798a4438703ce1ba17453"
+                "url": "https://github.com/presentkim-pm/libcommand.git",
+                "reference": "7546a760d480bc764bd5aa367a17b2c0c9eb0ef8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/presentkim-pm/libmultilingual/zipball/831839bf6d7231ef653798a4438703ce1ba17453",
-                "reference": "831839bf6d7231ef653798a4438703ce1ba17453",
+                "url": "https://api.github.com/repos/presentkim-pm/libcommand/zipball/7546a760d480bc764bd5aa367a17b2c0c9eb0ef8",
+                "reference": "7546a760d480bc764bd5aa367a17b2c0c9eb0ef8",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "pocketmine/pocketmine-mp": "^5.0"
+            },
+            "require-dev": {
+                "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\lib\\command\\": "src/kim/present/lib/command/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Command library for PocketMine-MP: typed parameters, overloads, subcommands and client-side autocompletion",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/libcommand/issues",
+                "source": "https://github.com/presentkim-pm/libcommand/tree/3.1.0"
+            },
+            "time": "2026-12-01T21:01:28+00:00"
+        },
+        {
+            "name": "presentkim/libmultilingual",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/libmultilingual.git",
+                "reference": "80b07774482b113057b20f3196cbd1941b6ea301"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/libmultilingual/zipball/80b07774482b113057b20f3196cbd1941b6ea301",
+                "reference": "80b07774482b113057b20f3196cbd1941b6ea301",
                 "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
                 "php": "^8.4",
-                "pocketmine/pocketmine-mp": "^5.0"
+                "pocketmine/pocketmine-mp": "^5.0",
+                "presentkim/kor-string-formatter": "^2.1"
             },
             "require-dev": {
                 "axolotl-pm/pocketmine-mp": "^5.51",
@@ -996,22 +1074,22 @@
             "description": "Multilingual message support for axolotl-pm/PocketMine-MP plugins",
             "support": {
                 "issues": "https://github.com/presentkim-pm/libmultilingual/issues",
-                "source": "https://github.com/presentkim-pm/libmultilingual/tree/2.0.0"
+                "source": "https://github.com/presentkim-pm/libmultilingual/tree/2.1.0"
             },
-            "time": "2026-11-27T03:29:48+00:00"
+            "time": "2026-12-01T15:04:54+00:00"
         },
         {
             "name": "presentkim/play-sound-utils",
-            "version": "4.0.0",
+            "version": "4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/presentkim-pm/play-sound-utils.git",
-                "reference": "de72af435554eee02ebb61eb09e1ce593f083189"
+                "reference": "66d7406e770d093d6ba6bbf45c74b7d0656cfd5c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/presentkim-pm/play-sound-utils/zipball/de72af435554eee02ebb61eb09e1ce593f083189",
-                "reference": "de72af435554eee02ebb61eb09e1ce593f083189",
+                "url": "https://api.github.com/repos/presentkim-pm/play-sound-utils/zipball/66d7406e770d093d6ba6bbf45c74b7d0656cfd5c",
+                "reference": "66d7406e770d093d6ba6bbf45c74b7d0656cfd5c",
                 "shasum": ""
             },
             "require": {
@@ -1038,9 +1116,9 @@
             "description": "Play any vanilla or custom sound to players in one line for axolotl-pm/PocketMine-MP",
             "support": {
                 "issues": "https://github.com/presentkim-pm/play-sound-utils/issues",
-                "source": "https://github.com/presentkim-pm/play-sound-utils/tree/4.0.0"
+                "source": "https://github.com/presentkim-pm/play-sound-utils/tree/4.1.0"
             },
-            "time": "2026-11-27T03:32:15+00:00"
+            "time": "2026-12-01T20:55:01+00:00"
         },
         {
             "name": "presentkim/selection-visualize-utils",
@@ -2086,7 +2164,7 @@
             "version": "2.0.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/presentkim-pm/CameraAPI.git",
+                "url": "git@github.com:presentkim-pm/CameraAPI.git",
                 "reference": "07b4459ae1dc7d8506178a89466b53e5eca023b4"
             },
             "dist": {
@@ -2122,16 +2200,6 @@
                 "LGPL-3.0-or-later"
             ],
             "description": "A simple camera API plugin for axolotl-pm/PocketMine-MP",
-            "support": {
-                "source": "https://github.com/presentkim-pm/CameraAPI/tree/2.0.0",
-                "issues": "https://github.com/presentkim-pm/CameraAPI/issues"
-            },
-            "funding": [
-                {
-                    "type": "patreon",
-                    "url": "https://www.patreon.com/PresentKim"
-                }
-            ],
             "time": "2026-11-27T05:10:32+00:00"
         },
         {
