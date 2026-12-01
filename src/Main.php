@@ -107,7 +107,7 @@ class Main extends PluginBase{
     public function reloadPluginConfig() : void{
         $this->saveDefaultConfig();
         $this->reloadConfig();
-        $this->pluginConfig = PluginConfig::fromConfig($this->getConfig());
+        $this->pluginConfig = PluginConfig::fromConfig($this->getConfig(), $this->getLogger());
     }
 
     public function getBlockPreview() : BlockPreview{

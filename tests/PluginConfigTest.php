@@ -49,4 +49,14 @@ final class PluginConfigTest extends TestCase{
         self::assertSame(0.0, $config->cameraHoldSeconds);
         self::assertSame(0.0, $config->maxAfkSeconds);
     }
+
+    public function testInvalidValuesFallBackToDefaults() : void{
+        $config = PluginConfig::fromConfig(new Config($this->file, Config::JSON, [
+            "reward-interval" => "soon",
+            "camera-offset-max" => "wide"
+        ]));
+
+        self::assertSame(200, $config->rewardIntervalTicks);
+        self::assertSame(0.6, $config->cameraOffsetMax);
+    }
 }

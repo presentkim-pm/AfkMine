@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace kim\present\afkmine\config;
 
+use kim\present\configreader\ConfigReader;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Config;
 
@@ -63,25 +64,31 @@ final readonly class PluginConfig{
         $this->maxAfkSeconds = max(0.0, $maxAfkSeconds);
     }
 
-    public static function fromConfig(Config $config) : self{
-        $rewardIntervalSec = (float) $config->get("reward-interval", 10);
-        $rewardIntervalTicks = (int) ($rewardIntervalSec * 20);
+    /**
+     * @param \Logger|null $logger where to log the warnings about invalid values
+     */
+    public static function fromConfig(Config $config, ?\Logger $logger = null) : self{
+        $reader = ConfigReader::fromConfig($config);
 
-        $rewardMaxItems = (int) $config->get("reward-max-items-per-tick", 0);
+        $rewardIntervalTicks = $reader->ticks("reward-interval", 10);
+        $rewardMaxItems = $reader->int("reward-max-items-per-tick", 0, 0);
 
-        $movementGrace = (float) $config->get("movement-grace-seconds", 3.0);
-        $movementMinDist = (float) $config->get("movement-min-distance", 0.1);
-        $movementMinDistSq = $movementMinDist < 0 ? 0.0 : ($movementMinDist ** 2);
+        $movementGrace = $reader->float("movement-grace-seconds", 3.0, 0.0);
+        $movementMinDist = $reader->float("movement-min-distance", 0.1, 0.0);
 
-        $cameraOffset = (float) $config->get("camera-offset-max", 0.6);
-        $cameraHold = (float) $config->get("camera-hold-seconds", 5.0);
-        $maxAfk = (float) $config->get("max-afk-seconds", 0);
+        $cameraOffset = $reader->float("camera-offset-max", 0.6, 0.0, 1.0);
+        $cameraHold = $reader->float("camera-hold-seconds", 5.0, 0.0);
+        $maxAfk = $reader->float("max-afk-seconds", 0.0, 0.0);
+
+        if($logger !== null){
+            $reader->logWarnings($logger);
+        }
 
         return new self(
             $rewardIntervalTicks,
             $rewardMaxItems,
             $movementGrace,
-            $movementMinDistSq,
+            $movementMinDist ** 2,
             $cameraOffset,
             $cameraHold,
             $maxAfk
