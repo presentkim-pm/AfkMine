@@ -34,6 +34,7 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
 :heavy_check_mark: Receive real drops as rewards over time  
 :heavy_check_mark: Supports multilingual messages and localized default config via `libmultilingual`  
 :heavy_check_mark: Restores original blocks when deleting a mine  
+:heavy_check_mark: Command autocompletion with mine names via `libcommand`  
 
 ##
 
@@ -60,6 +61,7 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
   - `presentkim/play-sound-utils`
   - `presentkim/libmultilingual`
   - `presentkim/libasynform` (with `sof3/await-generator`)
+  - `presentkim/libcommand`
 
 ##
 
@@ -70,7 +72,9 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
 - `/afkmineadmin` (permission: `afkmine.command.admin`, default: OP)
   - `create` : enter mine creation mode
   - `list` : list registered mines
-  - `delete <name>` : delete a mine by name (restores original blocks for its ore spots)
+  - `delete <name>` : delete a mine by name (restores original blocks for its ore spots). Players confirm in a form first, the console deletes directly
+- Mine names are autocompleted by the client (dynamic enum `afkmine.mine`); command names, aliases and default permissions can be changed in `command.yml`
+- Command descriptions and messages follow the player's language; `feedback-sound` in `config.yml` turns the confirm/error sounds off
 - `/afkmine` (permission: `afkmine.command.user`, default: true)
   - join/leave an available AFK mine session
 

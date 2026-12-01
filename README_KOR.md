@@ -34,6 +34,7 @@
 :heavy_check_mark: 실제 드롭 기반 보상 정산  
 :heavy_check_mark: `libmultilingual`로 다국어 메시지 및 다국어 기본 config 지원  
 :heavy_check_mark: 광산 삭제 시 광물 포인트 원본 블럭 복구  
+:heavy_check_mark: `libcommand`로 광산 이름까지 클라이언트 자동완성
 
 ##
 
@@ -59,6 +60,8 @@
   - `presentkim/selection-visualize-utils`
   - `presentkim/play-sound-utils`
   - `presentkim/libmultilingual`
+  - `presentkim/libasynform` (`sof3/await-generator` 포함)
+  - `presentkim/libcommand`
 
 ##
 
@@ -69,7 +72,9 @@
 - `/afkmineadmin` (permission: `afkmine.command.admin`, 기본 OP)
   - `create` : 광산 생성 모드 진입
   - `list` : 등록된 광산 목록 확인
-  - `delete <name>` : 해당 이름의 광산 삭제 (광물 포인트 원본 블럭 복구 포함)
+  - `delete <name>` : 해당 이름의 광산 삭제 (광물 포인트 원본 블럭 복구 포함). 플레이어는 확인 창에서 한 번 더 확인하고, 콘솔은 바로 삭제합니다
+- 광산 이름은 클라이언트에서 자동완성됩니다 (동적 enum `afkmine.mine`). 명령어 이름, 별칭, 기본 권한은 `command.yml`에서 바꿀 수 있습니다
+- 명령어 설명과 메시지는 플레이어의 언어를 따르며, `config.yml`의 `feedback-sound`로 확인음/오류음을 끌 수 있습니다
 - `/afkmine` (permission: `afkmine.command.user`, 기본 허용)
   - 사용 가능한 자동 광산 세션 입장/퇴장
 
