@@ -6,10 +6,11 @@
   "require": {
     "php": "^8.4",
     "presentkim/config-reader": "^1.0",
+    "presentkim/closure-form-utils": "^2.1",
     "presentkim/libasynform": "^2.0",
-    "presentkim/libcommand": "^3.1",
+    "presentkim/libcommand": "^3.2",
     "presentkim/libmultilingual": "^2.1",
-    "presentkim/play-sound-utils": "^4.1",
+    "presentkim/play-sound-utils": "^4.2",
     "presentkim/selection-visualize-utils": "^2.0",
     "presentkim/session-utils": "^2.0",
     "sof3/await-generator": "^3.6.1"
