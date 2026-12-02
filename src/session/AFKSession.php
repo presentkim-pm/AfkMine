@@ -140,6 +140,7 @@ final class AFKSession extends Session{
         $player->sendMessage($this->plugin->translate("afkmine.afk.started", [], $player));
         $player->sendMessage($this->plugin->translate("afkmine.afk.hint.moveToExit", [], $player));
         $player->sendMessage($this->plugin->translate("afkmine.afk.hint.rewardInfo", [], $player));
+        $this->plugin->showFirstUseHint($player, "afk.exit", "afkmine.afk.firstUse.exit");
 
         if($config->progressBar){
             $this->bossBar = new MineBossBar();

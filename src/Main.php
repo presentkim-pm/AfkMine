@@ -37,8 +37,10 @@ use kim\present\lib\command\config\CommandConfigTrait;
 use kim\present\libmultilingual\traits\MultilingualConfigTrait;
 use kim\present\libmultilingual\traits\MultilingualPluginModifiableTrait;
 use kim\present\utils\playsound\FeedbackPreferences;
+use kim\present\utils\playsound\FirstUseHints;
 use kim\present\utils\selectionvisualize\BlockPreview;
 use kim\present\utils\session\SessionManager;
+use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\SingletonTrait;
@@ -110,6 +112,24 @@ class Main extends PluginBase{
         $this->saveDefaultConfig();
         $this->reloadConfig();
         $this->pluginConfig = PluginConfig::fromConfig($this->getConfig(), $this->getLogger());
+    }
+
+    /**
+     * Shows the action bar hint to the player the first time only.
+     *
+     * @param string $id         unique id of the hint in this plugin
+     * @param string $messageKey locale key of the message
+     */
+    public function showFirstUseHint(Player $player, string $id, string $messageKey) : void{
+        try{
+            if(!FirstUseHints::once($player, "afkmine." . $id)){
+                return;
+            }
+        }catch(\RuntimeException $e){
+            $this->getLogger()->warning("Could not record the hint '$id': " . $e->getMessage());
+            return;
+        }
+        $player->sendActionBarMessage($this->translate($messageKey, [], $player));
     }
 
     public function getBlockPreview() : BlockPreview{

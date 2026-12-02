@@ -226,6 +226,7 @@ final class CreatorSession extends Session{
         );
 
         Sounds::OPEN_SHUTTER()->send($this->player);
+        $this->plugin->showFirstUseHint($this->player, "create.steps", "afkmine.create.firstUse.steps");
         $this->refreshBlockPreview();
     }
 
