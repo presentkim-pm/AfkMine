@@ -34,7 +34,9 @@
 :heavy_check_mark: 실제 드롭 기반 보상 정산  
 :heavy_check_mark: `libmultilingual`로 다국어 메시지 및 다국어 기본 config 지원  
 :heavy_check_mark: 광산 삭제 시 광물 포인트 원본 블럭 복구  
-:heavy_check_mark: `libcommand`로 광산 이름까지 클라이언트 자동완성
+:heavy_check_mark: `libcommand`로 광산 이름까지 클라이언트 자동완성  
+:heavy_check_mark: 잠수 중 광산에 남은 광물을 보스바로 표시  
+:heavy_check_mark: 생성 모드에서 현재 단계를 제목으로 안내
 
 ##
 
@@ -60,7 +62,8 @@
   - `presentkim/selection-visualize-utils`
   - `presentkim/play-sound-utils`
   - `presentkim/libmultilingual`
-  - `presentkim/libasynform` (`sof3/await-generator` 포함)
+  - `presentkim/closure-form-utils`
+  - `presentkim/libasynform` (`sof3/await-generator` 포함, 저장 폼에 사용)
   - `presentkim/libcommand`
 
 ##
@@ -72,9 +75,10 @@
 - `/afkmineadmin` (permission: `afkmine.command.admin`, 기본 OP)
   - `create` : 광산 생성 모드 진입
   - `list` : 등록된 광산 목록 확인
-  - `delete <name>` : 해당 이름의 광산 삭제 (광물 포인트 원본 블럭 복구 포함). 플레이어는 확인 창에서 한 번 더 확인하고, 콘솔은 바로 삭제합니다
+  - `delete <name>` : 해당 이름의 광산 삭제 (광물 포인트 원본 블럭 복구 포함). 플레이어는 빨간 확인 창에서 한 번 더 확인하고, 콘솔은 바로 삭제합니다
+  - `help` : 쓸 수 있는 하위 명령어 목록
 - 광산 이름은 클라이언트에서 자동완성됩니다 (동적 enum `afkmine.mine`). 명령어 이름, 별칭, 기본 권한은 `command.yml`에서 바꿀 수 있습니다
-- 명령어 설명과 메시지는 플레이어의 언어를 따르며, `config.yml`의 `feedback-sound`로 확인음/오류음을 끌 수 있습니다
+- 명령어 설명과 메시지는 플레이어의 언어를 따르며, `config.yml`의 `feedback-sound`로 서버 전체의 확인음/오류음을 끌 수 있고, 플레이어는 `/feedbacksound [on|off|volume <0~1>]`로 직접 끄거나 줄일 수 있습니다
 - `/afkmine` (permission: `afkmine.command.user`, 기본 허용)
   - 사용 가능한 자동 광산 세션 입장/퇴장
 
@@ -97,7 +101,8 @@ https://github.com/user-attachments/assets/a9c53a70-d87a-40ec-95f9-35a549908171
    - 카메라 위치(바라보는 곳) (여러 개 추가 가능)
    - 플레이어 은신 위치
    - 저장 및 종료
-3. 저장 폼에서 다음 값을 설정합니다.
+3. 화면 가운데 제목에 현재 단계(1/5 광물 포인트, 2 더미 위치, 3 은신 위치, 4 카메라, 5 저장)가 나오고, 다음 단계로 넘어가면 확인음이 납니다.
+4. 저장 폼에서 다음 값을 설정합니다.
    - 광산 이름
    - 광물 리젠 주기(틱)
 
@@ -109,6 +114,9 @@ https://github.com/user-attachments/assets/45000b04-ac09-4758-82d7-6aa991598f5a
 
 - 사용 가능한 광산에서 AFK 세션을 시작/종료합니다.
 - 보상은 `reward-interval` 초마다 정산됩니다.
+- 보스바에 광산에 남은 광물과 다음 광물이 다시 생길 때까지의 시간이 표시됩니다. 광물은 광산의 리젠 주기마다 하나씩
+  다시 생기므로 한꺼번에 채워지지는 않습니다. `config.yml`에서 `progress-bar: false`로 두면 보스바를 숨깁니다.
+- 움직이면 나갈지 묻는 확인 창이 열립니다. 처음 잠수 광산이나 생성 모드를 쓰는 플레이어에게는 액션바로 안내를 한 번만 보여 줍니다.
 
 ##
 

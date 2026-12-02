@@ -35,6 +35,8 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
 :heavy_check_mark: Supports multilingual messages and localized default config via `libmultilingual`  
 :heavy_check_mark: Restores original blocks when deleting a mine  
 :heavy_check_mark: Command autocompletion with mine names via `libcommand`  
+:heavy_check_mark: Boss bar with the ore left in the mine while you AFK  
+:heavy_check_mark: Creation mode shows the current step as a title  
 
 ##
 
@@ -60,7 +62,8 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
   - `presentkim/selection-visualize-utils`
   - `presentkim/play-sound-utils`
   - `presentkim/libmultilingual`
-  - `presentkim/libasynform` (with `sof3/await-generator`)
+  - `presentkim/closure-form-utils`
+  - `presentkim/libasynform` (with `sof3/await-generator`, for the save form)
   - `presentkim/libcommand`
 
 ##
@@ -72,9 +75,10 @@ This plugin is a PoC made to test the CameraAPI plugin and the presentkim Compos
 - `/afkmineadmin` (permission: `afkmine.command.admin`, default: OP)
   - `create` : enter mine creation mode
   - `list` : list registered mines
-  - `delete <name>` : delete a mine by name (restores original blocks for its ore spots). Players confirm in a form first, the console deletes directly
+  - `delete <name>` : delete a mine by name (restores original blocks for its ore spots). Players confirm in a red confirm form first, the console deletes directly
+  - `help` : list the subcommands you can use
 - Mine names are autocompleted by the client (dynamic enum `afkmine.mine`); command names, aliases and default permissions can be changed in `command.yml`
-- Command descriptions and messages follow the player's language; `feedback-sound` in `config.yml` turns the confirm/error sounds off
+- Command descriptions and messages follow the player's language; `feedback-sound` in `config.yml` turns the confirm/error sounds off for the whole server, and each player can turn them down with `/feedbacksound [on|off|volume <0~1>]`
 - `/afkmine` (permission: `afkmine.command.user`, default: true)
   - join/leave an available AFK mine session
 
@@ -97,7 +101,9 @@ https://github.com/user-attachments/assets/a9c53a70-d87a-40ec-95f9-35a549908171
    - Camera position (look-at) (can be added multiple times)
    - Player hide position
    - Save and exit
-3. In the save form, set:
+3. The title shows the current step (1/5 ore spots, 2 spawn, 3 hide, 4 camera, 5 save) and a confirm sound plays
+   when you move on to the next step.
+4. In the save form, set:
    - mine name
    - ore regen interval (ticks)
 
@@ -109,6 +115,11 @@ https://github.com/user-attachments/assets/45000b04-ac09-4758-82d7-6aa991598f5a
 
 - Start/stop an AFK session in an available mine.
 - Rewards are settled every `reward-interval` seconds.
+- A boss bar shows the ore left in the mine and the time until the next ore grows back. Ores grow back one by one
+  (one every regen interval of the mine), so the mine is never refilled all at once. Set `progress-bar: false` in
+  `config.yml` to hide the bar.
+- Moving asks for confirmation to leave with a form. The first time a player uses AFK mining or the creation mode,
+  a one-time hint is shown on the action bar.
 
 ##
 
