@@ -35,12 +35,10 @@ use kim\present\lib\command\overload\NamedOverload;
 use kim\present\lib\command\overload\Overload;
 use kim\present\lib\command\parameter\defaults\StringParameter;
 use kim\present\lib\command\translator\ClosureMessageTranslator;
-use kim\present\libasynform\ModalForm;
+use kim\present\utils\closureform\BaseConfirmForm;
 use kim\present\utils\playsound\FeedbackSounds;
 use pocketmine\command\CommandSender;
-use pocketmine\form\FormValidationException;
 use pocketmine\player\Player;
-use SOFe\AwaitGenerator\Await;
 
 /** Builds and registers `/afkmineadmin` and `/afkmine` with libcommand. */
 final class AfkMineCommands{
@@ -118,21 +116,17 @@ final class AfkMineCommands{
                     return true;
                 }
 
-                Await::f2c(static function() use ($plugin, $sender, $name) : \Generator{
-                    try{
-                        $confirmed = yield from ModalForm::create(
-                            $plugin->translate("afkmine.cmd.admin.delete.confirm.title", [], $sender),
-                            $plugin->translate("afkmine.cmd.admin.delete.confirm.content", ["0" => $name], $sender),
-                            $plugin->translate("afkmine.cmd.admin.delete.confirm.yes", [], $sender),
-                            $plugin->translate("afkmine.cmd.admin.delete.confirm.no", [], $sender)
-                        )->send($sender);
-                    }catch(FormValidationException){
-                        return;
-                    }
-                    if($confirmed === true){
-                        self::delete($plugin, $sender, $name);
-                    }
-                });
+                if($plugin->getPluginConfig()->feedbackSound){
+                    FeedbackSounds::warn()->send($sender);
+                }
+                $sender->sendForm(BaseConfirmForm::create(
+                    $plugin->translate("afkmine.cmd.admin.delete.confirm.title", [], $sender),
+                    $plugin->translate("afkmine.cmd.admin.delete.confirm.content", ["0" => $name], $sender),
+                    $plugin->translate("afkmine.cmd.admin.delete.confirm.yes", [], $sender),
+                    $plugin->translate("afkmine.cmd.admin.delete.confirm.no", [], $sender),
+                    onConfirm: static fn(Player $player) => self::delete($plugin, $player, $name),
+                    dangerous: true
+                ));
                 return true;
             })
         );
@@ -169,7 +163,9 @@ final class AfkMineCommands{
     private static function delete(Main $plugin, CommandSender $sender, string $name) : void{
         if(MineManager::getInstance()->deleteMine($name)){
             $sender->sendMessage($plugin->translate("afkmine.cmd.admin.delete.success", ["0" => $name], $sender));
-            self::playFeedback($plugin, $sender, true);
+            if($sender instanceof Player && $plugin->getPluginConfig()->feedbackSound){
+                FeedbackSounds::dispose()->send($sender);
+            }
         }else{
             $sender->sendMessage($plugin->translate("afkmine.cmd.admin.delete.notFound", ["0" => $name], $sender));
             self::playFeedback($plugin, $sender, false);

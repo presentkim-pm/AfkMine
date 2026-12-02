@@ -32,16 +32,15 @@ use kim\present\afkmine\data\MineManager;
 use kim\present\afkmine\Main;
 use kim\present\cameraapi\Camera;
 use kim\present\cameraapi\session\CameraSession;
-use kim\present\libasynform\ModalForm;
+use kim\present\utils\closureform\BaseConfirmForm;
+use kim\present\utils\playsound\FeedbackSounds;
 use kim\present\utils\session\listener\attribute\SessionEventHandler;
 use kim\present\utils\session\Session;
 use kim\present\utils\session\SessionManager;
 use kim\present\utils\session\SessionTerminateReasons;
 use pocketmine\event\player\PlayerMoveEvent;
-use pocketmine\form\FormValidationException;
 use pocketmine\player\Player;
 use pocketmine\world\Position;
-use SOFe\AwaitGenerator\Await;
 
 final class AFKSession extends Session{
 
@@ -225,23 +224,22 @@ final class AFKSession extends Session{
         }
 
         $this->confirmingExit = true;
-        Await::f2c(function() use ($player) : \Generator{
-            try{
-                $exit = yield from ModalForm::create(
-                    $this->plugin->translate("afkmine.afk.exit.title", [], $player),
-                    $this->plugin->translate("afkmine.afk.exit.content", [], $player),
-                    $this->plugin->translate("afkmine.afk.exit.yes", [], $player),
-                    $this->plugin->translate("afkmine.afk.exit.no", [], $player)
-                )->send($player);
-            }catch(FormValidationException){
-                $exit = null;
-            }
-
-            $this->confirmingExit = false;
-            if($exit === true){
+        if($this->plugin->getPluginConfig()->feedbackSound){
+            FeedbackSounds::open()->send($player);
+        }
+        $player->sendForm(BaseConfirmForm::create(
+            $this->plugin->translate("afkmine.afk.exit.title", [], $player),
+            $this->plugin->translate("afkmine.afk.exit.content", [], $player),
+            $this->plugin->translate("afkmine.afk.exit.yes", [], $player),
+            $this->plugin->translate("afkmine.afk.exit.no", [], $player),
+            onConfirm: function(Player $player) : void{
+                $this->confirmingExit = false;
                 $this->terminate("manual_exit");
+            },
+            onCancel: function(Player $player) : void{
+                $this->confirmingExit = false;
             }
-        });
+        ));
     }
 
     protected function onTerminate(string $reason) : void{
