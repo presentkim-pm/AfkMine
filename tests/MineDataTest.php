@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace kim\present\afkmine\tests;
 
+use kim\present\afkmine\data\CreationStep;
 use kim\present\afkmine\data\MineData;
 use kim\present\afkmine\data\OrePresetRegistry;
 use kim\present\afkmine\data\OreSpotEntry;
@@ -46,6 +47,24 @@ final class MineDataTest extends TestCase{
         $copy = clone $data;
         $copy->hidePos = null;
         self::assertFalse($copy->isValid());
+    }
+
+    public function testCreationStepFollowsTheMissingPart() : void{
+        $data = $this->createMineData();
+        self::assertSame(CreationStep::SAVE, $data->getCreationStep());
+
+        $copy = clone $data;
+        $copy->cameraPoints = [];
+        self::assertSame(CreationStep::CAMERA, $copy->getCreationStep());
+
+        $copy->hidePos = null;
+        self::assertSame(CreationStep::HIDE, $copy->getCreationStep());
+
+        $copy->spawnPos = null;
+        self::assertSame(CreationStep::SPAWN, $copy->getCreationStep());
+
+        $copy->oreSpots = [];
+        self::assertSame(CreationStep::ORE, $copy->getCreationStep());
     }
 
     public function testJsonRoundTrip() : void{

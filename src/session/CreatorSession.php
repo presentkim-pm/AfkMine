@@ -25,6 +25,7 @@
 
 namespace kim\present\afkmine\session;
 
+use kim\present\afkmine\data\CreationStep;
 use kim\present\afkmine\data\MineData;
 use kim\present\afkmine\data\MineManager;
 use kim\present\afkmine\data\OrePresetRegistry;
@@ -34,6 +35,7 @@ use kim\present\cameraapi\Camera;
 use kim\present\cameraapi\marker\CameraMarker;
 use kim\present\cameraapi\session\CameraSession;
 use kim\present\libasynform\CustomForm;
+use kim\present\utils\playsound\FeedbackSounds;
 use kim\present\utils\playsound\VanillaPlaySounds as Sounds;
 use kim\present\utils\selectionvisualize\PreviewEntry;
 use kim\present\utils\session\listener\attribute\SessionEventHandler;
@@ -114,6 +116,9 @@ final class CreatorSession extends Session{
      * Saved to {@link MineManager} when the operator confirms.
      */
     public MineData $tempData;
+
+    /** The step shown to the operator last, to show the title again only when the step changes. */
+    private ?CreationStep $step = null;
 
     /**
      * Camera markers spawned for preview purposes, keyed by camera point index.
@@ -410,6 +415,7 @@ final class CreatorSession extends Session{
                             unset($this->cameraMarkers[$index], $this->tempData->cameraPoints[$index]);
 
                             Sounds::REMOVE_ONE()->send($this->player);
+                            $this->updateStep();
                             $player->sendMessage(
                                 $this->plugin->translate("afkmine.create.camera.removed", [], $player)
                             );
@@ -418,6 +424,7 @@ final class CreatorSession extends Session{
         $this->cameraMarkers[$index] = $marker;
 
         Sounds::SCREENSHOT()->setPitch(1.5)->setVolume(0.3)->send($this->player);
+        $this->updateStep();
         $this->player->sendMessage(
             $this->plugin->translate(
                 "afkmine.create.camera.added",
@@ -491,6 +498,35 @@ final class CreatorSession extends Session{
         }
 
         $this->plugin->getBlockPreview()->show($this->player, ...$entries);
+        $this->updateStep();
+    }
+
+    /**
+     * Shows the current creation step as a title when it changed, and plays the confirm sound when it moved forward.
+     */
+    private function updateStep() : void{
+        $step = $this->tempData->getCreationStep();
+        if($step === $this->step){
+            return;
+        }
+
+        $advanced = $this->step !== null && $step->value > $this->step->value;
+        $this->step = $step;
+
+        $this->player->sendTitle(
+            $this->plugin->translate(
+                "afkmine.create.step.title",
+                ["0" => (string) $step->value, "1" => (string) CreationStep::COUNT],
+                $this->player
+            ),
+            $this->plugin->translate($step->getMessageId(), [], $this->player),
+            5,
+            50,
+            10
+        );
+        if($advanced && $this->plugin->getPluginConfig()->feedbackSound){
+            FeedbackSounds::confirm()->send($this->player);
+        }
     }
 
     /**

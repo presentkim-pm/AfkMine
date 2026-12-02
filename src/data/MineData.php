@@ -65,6 +65,17 @@ class MineData implements \JsonSerializable{
             && $this->hidePos !== null;
     }
 
+    /** Returns the first step of the creation that is not done yet, {@link CreationStep::SAVE} when everything is set. */
+    public function getCreationStep() : CreationStep{
+        return match(true){
+            $this->oreSpots === [] => CreationStep::ORE,
+            $this->spawnPos === null => CreationStep::SPAWN,
+            $this->hidePos === null => CreationStep::HIDE,
+            $this->cameraPoints === [] => CreationStep::CAMERA,
+            default => CreationStep::SAVE
+        };
+    }
+
     /** Returns the OrePreset for the given block position, or null if not an ore spot. */
     public function getPresetAt(int $x, int $y, int $z) : ?OrePreset{
         $hash = World::blockHash($x, $y, $z);
