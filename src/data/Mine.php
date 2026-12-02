@@ -94,6 +94,26 @@ class Mine{
         }
     }
 
+    /**
+     * Counts the ore spots that still have an ore.
+     *
+     * @return array{int, int} the ore spots with an ore and all the ore spots
+     */
+    public function getOreCounts() : array{
+        $total = count($this->data->oreSpots);
+        $world = Server::getInstance()->getWorldManager()->getWorldByName($this->data->worldName);
+        if($world === null){
+            return [$total, $total];
+        }
+
+        return [$total - count($this->data->getRegenCandidates($world)), $total];
+    }
+
+    /** Ticks until the next ore grows back (one ore grows back every `regenInterval` ticks). */
+    public function getTicksUntilRegen() : int{
+        return $this->data->regenInterval - ($this->tick % $this->data->regenInterval);
+    }
+
     public function getNextMiningVector() : Vector3{
         if($this->miningQueue === []){
             $this->miningQueue = array_values($this->data->getOreSpotsFlat());

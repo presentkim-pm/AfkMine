@@ -30,6 +30,13 @@ final class PluginConfigTest extends TestCase{
         self::assertSame(0.6, $config->cameraOffsetMax);
         self::assertSame(5.0, $config->cameraHoldSeconds);
         self::assertSame(0.0, $config->maxAfkSeconds);
+        self::assertTrue($config->progressBar);
+    }
+
+    public function testProgressBarCanBeTurnedOff() : void{
+        $config = PluginConfig::fromConfig(new Config($this->file, Config::JSON, ["progress-bar" => false]));
+
+        self::assertFalse($config->progressBar);
     }
 
     public function testValuesAreClamped() : void{

@@ -47,3 +47,7 @@ max-afk-seconds: 0
 # Play confirmation / error sounds for the commands
 # [bool: true|false]
 feedback-sound: true
+
+# Show a boss bar with the remaining ore of the mine while the player is in it
+# [bool: true|false]
+progress-bar: true

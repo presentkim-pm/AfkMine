@@ -30,6 +30,7 @@ namespace kim\present\afkmine\session;
 use kim\present\afkmine\data\Mine;
 use kim\present\afkmine\data\MineManager;
 use kim\present\afkmine\Main;
+use kim\present\afkmine\utils\MineBossBar;
 use kim\present\cameraapi\Camera;
 use kim\present\cameraapi\session\CameraSession;
 use kim\present\utils\closureform\BaseConfirmForm;
@@ -53,6 +54,8 @@ final class AFKSession extends Session{
     private bool $confirmingExit = false;
 
     private int $rewardTick = 0;
+    private int $progressTick = 0;
+    private ?MineBossBar $bossBar = null;
     private int $rewardInterval;
     private int $rewardMaxItemsPerTick = 0;
 
@@ -137,6 +140,29 @@ final class AFKSession extends Session{
         $player->sendMessage($this->plugin->translate("afkmine.afk.started", [], $player));
         $player->sendMessage($this->plugin->translate("afkmine.afk.hint.moveToExit", [], $player));
         $player->sendMessage($this->plugin->translate("afkmine.afk.hint.rewardInfo", [], $player));
+
+        if($config->progressBar){
+            $this->bossBar = new MineBossBar();
+            $this->updateProgressBar();
+        }
+    }
+
+    /** Shows how many ores of the mine are left and when the next one grows back. */
+    private function updateProgressBar() : void{
+        if($this->bossBar === null || $this->mine === null){
+            return;
+        }
+
+        $player = $this->getPlayer();
+        [$remaining, $total] = $this->mine->getOreCounts();
+        $params = ["0" => (string) $remaining, "1" => (string) $total];
+        if($remaining < $total){
+            $params["2"] = (string) (int) ceil($this->mine->getTicksUntilRegen() / 20);
+            $title = $this->plugin->translate("afkmine.afk.progress.regen", $params, $player);
+        }else{
+            $title = $this->plugin->translate("afkmine.afk.progress", $params, $player);
+        }
+        $this->bossBar->update($player, $title, $total > 0 ? $remaining / $total : 0.0);
     }
 
     /**
@@ -147,6 +173,11 @@ final class AFKSession extends Session{
     }
 
     public function tick() : void{
+        if($this->bossBar !== null && ++$this->progressTick >= 20){
+            $this->progressTick = 0;
+            $this->updateProgressBar();
+        }
+
         $this->rewardTick++;
         if($this->rewardTick >= $this->rewardInterval){
             $this->rewardTick = 0;
@@ -245,6 +276,8 @@ final class AFKSession extends Session{
     protected function onTerminate(string $reason) : void{
         $player = $this->getPlayer();
         Camera::of($player)->stop()->clear();
+        $this->bossBar?->hide($player);
+        $this->bossBar = null;
 
         $this->mine?->release($player->getName());
 

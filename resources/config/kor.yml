@@ -48,3 +48,7 @@ max-afk-seconds: 0
 # 명령어 결과에 확인음/오류음을 재생합니다
 # [bool: true|false]
 feedback-sound: true
+
+# 광산 안에 있는 동안 남은 광물 비율을 보스바로 보여 줍니다
+# [bool: true|false]
+progress-bar: true
