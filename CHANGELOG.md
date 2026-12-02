@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (2026-12-02)
+
+### ✨ Features
+- The creation steps (1/5 to 5/5), a saved mine and a deleted mine are shown as a toast in the top right corner of the screen
+  with [toast-utils](https://github.com/presentkim-pm/toast-utils) 1.0, instead of the title and the chat message. The step toast
+  replaces the step title, so the two do not hide each other. A server that does not require the toast pack shows it on the
+  action bar. Errors, usage and the console output stay in the chat.
+- `toast` in `config.yml` (default `true`): `false` keeps the title and the chat messages as before.
+
 ## 1.2.0 (2026-12-02)
 
 ### ✨ Features
