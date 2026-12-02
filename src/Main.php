@@ -36,6 +36,7 @@ use kim\present\lib\command\completion\CompletionRegistry;
 use kim\present\lib\command\config\CommandConfigTrait;
 use kim\present\libmultilingual\traits\MultilingualConfigTrait;
 use kim\present\libmultilingual\traits\MultilingualPluginModifiableTrait;
+use kim\present\utils\playsound\FeedbackPreferences;
 use kim\present\utils\selectionvisualize\BlockPreview;
 use kim\present\utils\session\SessionManager;
 use pocketmine\plugin\PluginBase;
@@ -76,6 +77,7 @@ class Main extends PluginBase{
 
         CompletionRegistry::getInstance()->activate($this);
         AfkMineCommands::register($this);
+        FeedbackPreferences::registerCommand($this);
 
         $this->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() : void{
             MineManager::getInstance()->tick();
