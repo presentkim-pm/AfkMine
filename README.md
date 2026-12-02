@@ -120,6 +120,10 @@ https://github.com/user-attachments/assets/45000b04-ac09-4758-82d7-6aa991598f5a
   `config.yml` to hide the bar.
 - Moving asks for confirmation to leave with a form. The first time a player uses AFK mining or the creation mode,
   a one-time hint is shown on the action bar.
+- The creation steps (1/5 to 5/5), a saved mine and a deleted mine are shown as a toast in the top right corner of the screen
+  ([toast-utils](https://github.com/presentkim-pm/toast-utils) `1.0`) instead of the title and the chat message. A toast needs the
+  toast pack, which a server that requires its resource packs (`force_resources: true`) sends to everyone; otherwise it is the action
+  bar. Set `toast: false` in `config.yml` to keep the title and the chat messages. Errors and usage stay in the chat.
 
 ##
 
