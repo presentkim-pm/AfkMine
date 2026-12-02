@@ -52,6 +52,7 @@ use pocketmine\form\FormValidationException;
 use pocketmine\item\Item;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
+use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 use SOFe\AwaitGenerator\Await;
@@ -514,17 +515,21 @@ final class CreatorSession extends Session{
         $advanced = $this->step !== null && $step->value > $this->step->value;
         $this->step = $step;
 
-        $this->player->sendTitle(
-            $this->plugin->translate(
-                "afkmine.create.step.title",
-                ["0" => (string) $step->value, "1" => (string) CreationStep::COUNT],
-                $this->player
-            ),
-            $this->plugin->translate($step->getMessageId(), [], $this->player),
-            5,
-            50,
-            10
+        $title = $this->plugin->translate(
+            "afkmine.create.step.title",
+            ["0" => (string) $step->value, "1" => (string) CreationStep::COUNT],
+            $this->player
         );
+        $message = $this->plugin->translate($step->getMessageId(), [], $this->player);
+        // A toast takes the place of the title, which would hide the toast, as they share the title channel of the client
+        if(!$this->plugin->sendToast(
+            $this->player,
+            TextFormat::clean($title),
+            TextFormat::clean($message),
+            "textures/items/iron_pickaxe"
+        )){
+            $this->player->sendTitle($title, $message, 5, 50, 10);
+        }
         if($advanced && $this->plugin->getPluginConfig()->feedbackSound){
             FeedbackSounds::confirm()->send($this->player);
         }
@@ -595,9 +600,16 @@ final class CreatorSession extends Session{
 
             MineManager::getInstance()->saveMine($this->tempData);
             Sounds::CARTOGRAPHY_TABLE_TAKE_RESULT()->send($p);
-            $p->sendMessage(
-                $this->plugin->translate("afkmine.create.form.saved", ["0" => $name], $p)
-            );
+            if(!$this->plugin->sendToast(
+                $p,
+                $this->plugin->translate("afkmine.create.saved.toast.title", [], $p),
+                $this->plugin->translate("afkmine.create.saved.toast.body", ["0" => $name], $p),
+                "textures/items/diamond_pickaxe"
+            )){
+                $p->sendMessage(
+                    $this->plugin->translate("afkmine.create.form.saved", ["0" => $name], $p)
+                );
+            }
 
             $this->terminate(SessionTerminateReasons::COMPLETED);
         });

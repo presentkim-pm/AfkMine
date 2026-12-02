@@ -166,7 +166,14 @@ final class AfkMineCommands{
     /** Deletes the mine and tells the result to the sender. */
     private static function delete(Main $plugin, CommandSender $sender, string $name) : void{
         if(MineManager::getInstance()->deleteMine($name)){
-            $sender->sendMessage($plugin->translate("afkmine.cmd.admin.delete.success", ["0" => $name], $sender));
+            if(!$sender instanceof Player || !$plugin->sendToast(
+                    $sender,
+                    $plugin->translate("afkmine.cmd.admin.delete.toast.title", [], $sender),
+                    $plugin->translate("afkmine.cmd.admin.delete.toast.body", ["0" => $name], $sender),
+                    "textures/items/gunpowder"
+                )){
+                $sender->sendMessage($plugin->translate("afkmine.cmd.admin.delete.success", ["0" => $name], $sender));
+            }
             if($sender instanceof Player && $plugin->getPluginConfig()->feedbackSound){
                 FeedbackSounds::dispose()->send($sender);
             }

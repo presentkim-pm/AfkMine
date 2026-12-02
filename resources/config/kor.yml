@@ -52,3 +52,8 @@ feedback-sound: true
 # 광산 안에 있는 동안 남은 광물 비율을 보스바로 보여 줍니다
 # [bool: true|false]
 progress-bar: true
+
+# 광산 만들기 단계, 광산 저장, 광산 삭제 결과를 타이틀과 채팅 대신 화면 오른쪽 위 토스트로 보여 줍니다
+# 토스트는 서버가 강제하는 토스트 리소스팩이 필요합니다(force_resources: true). 아니면 액션바로 나옵니다
+# [bool: true|false]
+toast: true

@@ -31,6 +31,13 @@ final class PluginConfigTest extends TestCase{
         self::assertSame(5.0, $config->cameraHoldSeconds);
         self::assertSame(0.0, $config->maxAfkSeconds);
         self::assertTrue($config->progressBar);
+        self::assertTrue($config->toast);
+    }
+
+    public function testToastCanBeTurnedOff() : void{
+        $config = PluginConfig::fromConfig(new Config($this->file, Config::JSON, ["toast" => false]));
+
+        self::assertFalse($config->toast);
     }
 
     public function testProgressBarCanBeTurnedOff() : void{

@@ -47,6 +47,7 @@ final readonly class PluginConfig{
     public float $maxAfkSeconds;
     public bool $feedbackSound;
     public bool $progressBar;
+    public bool $toast;
 
     private function __construct(
         int $rewardIntervalTicks,
@@ -57,7 +58,8 @@ final readonly class PluginConfig{
         float $cameraHoldSeconds,
         float $maxAfkSeconds,
         bool $feedbackSound,
-        bool $progressBar
+        bool $progressBar,
+        bool $toast
     ){
         $this->rewardIntervalTicks = $rewardIntervalTicks;
         $this->rewardMaxItemsPerTick = $rewardMaxItemsPerTick;
@@ -68,6 +70,7 @@ final readonly class PluginConfig{
         $this->maxAfkSeconds = max(0.0, $maxAfkSeconds);
         $this->feedbackSound = $feedbackSound;
         $this->progressBar = $progressBar;
+        $this->toast = $toast;
     }
 
     /**
@@ -87,6 +90,7 @@ final readonly class PluginConfig{
         $maxAfk = $reader->float("max-afk-seconds", 0.0, 0.0);
         $feedbackSound = $reader->bool("feedback-sound", true);
         $progressBar = $reader->bool("progress-bar", true);
+        $toast = $reader->bool("toast", true);
 
         if($logger !== null){
             $reader->logWarnings($logger);
@@ -101,7 +105,8 @@ final readonly class PluginConfig{
             $cameraHold,
             $maxAfk,
             $feedbackSound,
-            $progressBar
+            $progressBar,
+            $toast
         );
     }
 }

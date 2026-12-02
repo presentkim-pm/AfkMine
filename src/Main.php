@@ -40,6 +40,8 @@ use kim\present\utils\playsound\FeedbackPreferences;
 use kim\present\utils\playsound\FirstUseHints;
 use kim\present\utils\selectionvisualize\BlockPreview;
 use kim\present\utils\session\SessionManager;
+use kim\present\utils\toast\Toast;
+use kim\present\utils\toast\ToastUtils;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
@@ -112,6 +114,23 @@ class Main extends PluginBase{
         $this->saveDefaultConfig();
         $this->reloadConfig();
         $this->pluginConfig = PluginConfig::fromConfig($this->getConfig(), $this->getLogger());
+        if($this->pluginConfig->toast){
+            ToastUtils::register($this);
+        }
+    }
+
+    /**
+     * Shows a toast, or the action bar when the players may not have the toast pack. Does nothing when `toast` is off in
+     * the config, so the caller keeps its former message in that case.
+     *
+     * @return bool whether the toast was sent
+     */
+    public function sendToast(Player $player, string $title, string $body, string $icon) : bool{
+        if(!$this->pluginConfig->toast){
+            return false;
+        }
+        Toast::send($player, $title, $body, $icon);
+        return true;
     }
 
     /**
