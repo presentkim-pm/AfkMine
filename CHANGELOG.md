@@ -1,9 +1,22 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-02)
 
-### ♻️ Changes
+### ✨ Features
+- Players can turn the feedback sounds off or down with `/feedbacksound` (registered by `play-sound-utils` `4.2`).
+- A boss bar shows the ore left in the mine and the time until the next ore grows back while a player is AFK mining.
+  Turn it off with the new `progress-bar` config key (default `true`).
+- The creation mode shows the current step (1/5 to 5/5) as a title and plays the confirm sound when it moves forward.
+- A one-time action bar hint is shown the first time a player uses AFK mining or the creation mode (`FirstUseHints`).
+- `/afkmineadmin help` lists the subcommands, and the subcommand descriptions are translated (`libcommand` `3.2`).
+
+### 🔄 Changes
+- The delete confirmation and the exit confirmation use `BaseConfirmForm` from
+  [closure-form-utils](https://github.com/presentkim-pm/closure-form-utils): the delete form is dangerous (red button),
+  plays the warn sound when it opens and the dispose sound when it is confirmed. `libasynform` is still used by the save form.
+- The mine parameter of `delete` has a display name, and a wrong argument is pointed out in the usage message.
 - Config values are read with [presentkim/config-reader](https://github.com/presentkim-pm/config-reader): invalid values now log a warning with the full key and fall back to the default (including `feedback-sound`)
+- Requires `presentkim/libcommand` `^3.2`, `play-sound-utils` `^4.2` and `closure-form-utils` `^2.1`.
 
 ## 1.1.0 (2026-12-01)
 
