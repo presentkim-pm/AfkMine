@@ -16,6 +16,9 @@ afkmineadmin:
     delete:
       name: "delete"
       permission: "op"
+    help:
+      name: "help"
+      permission: "true"
 
 afkmine:
   name: "afkmine"

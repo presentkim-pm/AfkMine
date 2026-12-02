@@ -100,7 +100,10 @@ final class AfkMineCommands{
         );
 
         $admin->addOverload((new NamedOverload($admin, "delete"))
-            ->addParameter((new StringParameter("name"))->setEnum(EnumFactory::getInstance()->get(self::ENUM_MINE)))
+            ->addParameter((new StringParameter("name"))
+                ->setEnum(EnumFactory::getInstance()->get(self::ENUM_MINE))
+                ->setDisplayName("afkmine.cmd.parameter.mine")
+            )
             ->setHandler(static function(CommandSender $sender, array $args) use ($plugin) : bool{
                 $name = $args["name"];
                 if(!is_string($name)){
@@ -130,6 +133,7 @@ final class AfkMineCommands{
                 return true;
             })
         );
+        $admin->enableHelp();
         $server->getCommandMap()->register($plugin->getName(), $admin);
 
         // /afkmine

@@ -15,5 +15,6 @@ permissions:
       afkmine.command.admin.create: true
       afkmine.command.admin.list: true
       afkmine.command.admin.delete: true
+      afkmine.command.admin.help: true
   afkmine.command.user:
     default: true
