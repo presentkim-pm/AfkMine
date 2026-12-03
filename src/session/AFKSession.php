@@ -32,7 +32,6 @@ use kim\present\afkmine\data\MineManager;
 use kim\present\afkmine\Main;
 use kim\present\afkmine\utils\MineBossBar;
 use kim\present\cameraapi\Camera;
-use kim\present\cameraapi\session\CameraSession;
 use kim\present\utils\closureform\BaseConfirmForm;
 use kim\present\utils\playsound\FeedbackSounds;
 use kim\present\utils\session\listener\attribute\SessionEventHandler;
@@ -128,10 +127,11 @@ final class AFKSession extends Session{
 
         $this->movementGraceUntil = microtime(true) + $config->movementGraceSeconds;
 
+        // Init timeline (included in place), then the loop timeline 3 seconds after its last step
         Camera::timeline()
-              ->add(fn(CameraSession $session) => $this->mine->getInitCameraTimeline()->play($session))
+              ->include($this->mine->getInitCameraTimeline())
               ->wait(3.0)
-              ->add(fn(CameraSession $session) => $this->mine->getLoopCameraTimeline()->play($session))
+              ->then($this->mine->getLoopCameraTimeline())
               ->play($player);
 
         $player->teleport(new Position($hidePos->x, $hidePos->y, $hidePos->z, $world));

@@ -32,8 +32,8 @@ use kim\present\afkmine\data\OrePresetRegistry;
 use kim\present\afkmine\data\OreSpotEntry;
 use kim\present\afkmine\Main;
 use kim\present\cameraapi\Camera;
+use kim\present\cameraapi\command\CameraClear;
 use kim\present\cameraapi\marker\CameraMarker;
-use kim\present\cameraapi\session\CameraSession;
 use kim\present\libasynform\CustomForm;
 use kim\present\utils\playsound\FeedbackSounds;
 use kim\present\utils\playsound\VanillaPlaySounds as Sounds;
@@ -407,9 +407,9 @@ final class CreatorSession extends Session{
                         ->setOnClick(function(CameraMarker $marker, Player $player) : void{
                             Sounds::SOUL_ESCAPE()->send($this->player);
                             Camera::timeline()
-                                  ->add(fn(CameraSession $session) => $marker->applyToSession($session))
+                                  ->step($marker->toCommand())
                                   ->wait(2.0)
-                                  ->clear()
+                                  ->step(CameraClear::create())
                                   ->play($player);
                         })
                         ->setOnAttack(function(CameraMarker $marker, Player $player) use ($index) : void{

@@ -180,7 +180,7 @@ returns to its previous state instead of leaving regenerated ores/base blocks be
 
 ## Installation
 
-1) Install the [CameraAPI](https://github.com/presentkim-pm/CameraAPI) `2.0` plugin
+1) Install the [CameraAPI](https://github.com/presentkim-pm/CameraAPI) `3.0` plugin
 2) Download `AFKMine.phar` from [GitHub Releases][releases-url]
 3) Move the downloaded `.phar` file to the server's **/plugins/** folder
 4) Restart the server

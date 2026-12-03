@@ -31,10 +31,13 @@ use kim\present\afkmine\entity\MinerEntity;
 use kim\present\afkmine\Main;
 use kim\present\afkmine\utils\ArrayUtils;
 use kim\present\cameraapi\Camera;
-use kim\present\cameraapi\camera\builder\CameraFadeBuilder;
-use kim\present\cameraapi\camera\builder\CameraSetBuilder;
-use kim\present\cameraapi\camera\builder\CameraTargetBuilder;
 use kim\present\cameraapi\camera\preset\CameraPresetRegistry;
+use kim\present\cameraapi\command\CameraFade;
+use kim\present\cameraapi\command\CameraSet;
+use kim\present\cameraapi\command\CameraTarget;
+use kim\present\cameraapi\command\DeferredCommand;
+use kim\present\cameraapi\command\RegistryReference;
+use kim\present\cameraapi\session\CameraSession;
 use kim\present\cameraapi\timeline\CameraTimeline;
 use pocketmine\block\utils\DyeColor;
 use pocketmine\entity\Location;
@@ -255,19 +258,21 @@ class Mine{
     }
 
     public function getInitCameraTimeline() : CameraTimeline{
-        return $this->initCameraTimeline ??=
-            Camera::timeline()
-                  ->set(fn(CameraSetBuilder $b) => $b
-                      ->preset(CameraPresetRegistry::PRESET_FREE)
-                      ->position(array_values($this->data->cameraPoints)[0])
-                  )
-                  ->target(fn(CameraTargetBuilder $b) => $b->entity($this->getMiner()))
-                  ->fade(fn(CameraFadeBuilder $b) => $b
+        if(isset($this->initCameraTimeline)){
+            return $this->initCameraTimeline;
+        }
+
+        $miner = $this->getMiner();
+        return $this->initCameraTimeline = Camera::timeline()->step(
+            CameraSet::preset(CameraPresetRegistry::PRESET_FREE)
+                     ->position(array_values($this->data->cameraPoints)[0]),
+            $miner === null ? CameraTarget::clear() : CameraTarget::entity($miner),
+            CameraFade::create()
                       ->color(DyeColor::BLACK())
                       ->in(0.1)
                       ->stay(1.0)
                       ->out(0.5)
-                  );
+        );
     }
 
     public function getLoopCameraTimeline() : CameraTimeline{
@@ -282,7 +287,7 @@ class Mine{
         // Build ping-pong sequence of indices: 0..n-1..1
         $count = count($points);
         if($count === 0){
-            $timeline->setLoop();
+            $timeline->loop();
             return $this->loopCameraTimeline = $timeline;
         }
 
@@ -299,22 +304,25 @@ class Mine{
         foreach($indices as $index){
             $timeline
                 ->wait($holdDuration)
-                ->fade(fn(CameraFadeBuilder $b) => $b
-                    ->color(DyeColor::BLACK())
-                    ->in(0.25)
-                    ->stay(0.5)
-                    ->out(0.25)
+                ->step(
+                    CameraFade::create()
+                              ->color(DyeColor::BLACK())
+                              ->in(0.25)
+                              ->stay(0.5)
+                              ->out(0.25)
                 )
                 ->wait(0.5)
-                ->set(fn(CameraSetBuilder $b) => $b
-                    ->preset(CameraPresetRegistry::PRESET_FREE)
-                    // Evaluated each time the step plays, so every pass picks a new offset toward the current miner.
-                    ->position($this->getOffsetCameraPosition($points[$index], $maxOffsetRatio))
-                );
+                // A command is a fixed snapshot, so a deferred command picks the offset each time the step plays:
+                // every pass moves toward the current miner by a new amount.
+                ->step(DeferredCommand::of(
+                    fn(CameraSession $session) => CameraSet::preset(CameraPresetRegistry::PRESET_FREE)
+                                                           ->position($this->getOffsetCameraPosition($points[$index], $maxOffsetRatio)),
+                    RegistryReference::cameraPreset(CameraPresetRegistry::PRESET_FREE)
+                ));
         }
 
         // Loop the entire path until the AFK session stops the camera.
-        $timeline->setLoop();
+        $timeline->loop();
 
         return $this->loopCameraTimeline = $timeline;
     }

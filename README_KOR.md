@@ -176,7 +176,7 @@ https://github.com/user-attachments/assets/45000b04-ac09-4758-82d7-6aa991598f5a
 
 ## 설치
 
-1) [CameraAPI](https://github.com/presentkim-pm/CameraAPI) `2.0` 플러그인을 설치
+1) [CameraAPI](https://github.com/presentkim-pm/CameraAPI) `3.0` 플러그인을 설치
 2) [GitHub Releases][releases-url]에서 `AFKMine.phar`를 다운로드
 3) 다운로드한 `.phar` 파일을 서버의 **/plugins/** 폴더에 이동
 4) 서버 재시작
