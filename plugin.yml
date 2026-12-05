@@ -11,10 +11,18 @@ depend: [ CameraAPI ]
 permissions:
   afkmine.command.admin:
     default: op
-    children:
-      afkmine.command.admin.create: true
-      afkmine.command.admin.list: true
-      afkmine.command.admin.delete: true
-      afkmine.command.admin.help: true
+    description: Allows using every afkmineadmin command
+  afkmine.command.admin.create:
+    default: op
+    description: Allows creating a mine
+  afkmine.command.admin.list:
+    default: op
+    description: Allows listing the mines
+  afkmine.command.admin.delete:
+    default: op
+    description: Allows deleting a mine
+  afkmine.command.admin.help:
+    default: op
+    description: Allows listing the afkmineadmin sub commands
   afkmine.command.user:
     default: true

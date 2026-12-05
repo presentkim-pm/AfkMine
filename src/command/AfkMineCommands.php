@@ -38,6 +38,7 @@ use kim\present\lib\command\translator\ClosureMessageTranslator;
 use kim\present\utils\closureform\BaseConfirmForm;
 use kim\present\utils\playsound\FeedbackSounds;
 use pocketmine\command\CommandSender;
+use pocketmine\permission\PermissionManager;
 use pocketmine\player\Player;
 
 /** Builds and registers `/afkmineadmin` and `/afkmine` with libcommand. */
@@ -66,6 +67,11 @@ final class AfkMineCommands{
             $translator
         );
         $admin->setMainPermission("afkmine.command.admin");
+        // PocketMine no longer reads `children` from plugin.yml: whoever has the admin permission can use every sub command
+        $adminPermission = PermissionManager::getInstance()->getPermission("afkmine.command.admin");
+        foreach(["create", "list", "delete", "help"] as $child){
+            $adminPermission?->addChild("afkmine.command.admin." . $child, true);
+        }
 
         $admin->addOverload((new NamedOverload($admin, "create"))
             ->addConstraint(new InGameConstraint())

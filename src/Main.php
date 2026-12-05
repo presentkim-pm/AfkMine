@@ -44,6 +44,7 @@ use kim\present\utils\toast\Toast;
 use kim\present\utils\toast\ToastUtils;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
+use pocketmine\resourcepacks\ResourcePackException;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\SingletonTrait;
 
@@ -115,7 +116,12 @@ class Main extends PluginBase{
         $this->reloadConfig();
         $this->pluginConfig = PluginConfig::fromConfig($this->getConfig(), $this->getLogger());
         if($this->pluginConfig->toast){
-            ToastUtils::register($this);
+            try{
+                ToastUtils::register($this);
+            }catch(ResourcePackException $e){
+                // The phar was built without the pack of toast-utils: the toasts are shown on the action bar instead
+                $this->getLogger()->warning("Could not register the toast resource pack, toasts fall back to the action bar: " . $e->getMessage());
+            }
         }
     }
 

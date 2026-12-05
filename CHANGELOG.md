@@ -6,6 +6,14 @@
 - Requires [CameraAPI](https://github.com/presentkim-pm/CameraAPI) `3.0` (`presentkim/cameraapi` `^3.0`). The camera, fade and target
   steps are CameraAPI commands, and the init and loop camera timelines are joined with `include()` and `then()`.
 
+### 🐛 Fixes
+- The plugin enables on PocketMine-MP 5.51.3: `plugin.yml` no longer nests the sub command permissions under `children`
+  (they are added to `afkmine.command.admin` when the command is made).
+- A phar built without the toast pack of toast-utils still enables, with a warning, and shows the toasts on the action
+  bar.
+- The phar includes the toast resource pack of toast-utils again (fixed in the plugin builder), so the toasts are shown
+  as toasts instead of falling back to the action bar.
+
 ## 1.3.0 (2026-12-02)
 
 ### ✨ Features
