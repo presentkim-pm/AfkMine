@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 (2026-12-05)
 
 ### ⚠️ Breaking changes
 - Requires [CameraAPI](https://github.com/presentkim-pm/CameraAPI) `3.0` (`presentkim/cameraapi` `^3.0`). The camera, fade and target
